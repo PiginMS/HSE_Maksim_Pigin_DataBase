@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Судебные дела — Базы данных, вариант 2</title>
+<style>
+:root{--ink:#152F48;--accent:#006C68;--muted:#50657a;--line:#d6e0e6;--tint:#e2f2ef;--paper:#fff;--bg:#f4f7f9;font-family:"Segoe UI",Arial,sans-serif;color:var(--ink);background:var(--bg);font-size:15px;line-height:1.48}
+*{box-sizing:border-box}
+body,h1,h2,h3,p,pre,ul,ol{margin:0}
+button,input,select{font:inherit;color:inherit}
+button,select,summary,a{cursor:pointer}
+a{color:inherit;text-decoration:none}
+button,select,input{border-radius:6px;border:1px solid #b9c9d4;background:white;padding:7px 11px;min-height:36px;font-size:14px}
+button{display:inline-flex;gap:7px;align-items:center;justify-content:center;line-height:1.25;font-weight:600;white-space:nowrap}
+button:disabled{color:#8193a1;background:#f4f6f7;cursor:default;border-color:var(--line)}
+button:not(:disabled):hover,summary:hover,a:hover{color:var(--accent);background:#eff7f6}
+:focus-visible{outline:3px solid #12827e;outline-offset:2px}
+svg{display:block;flex:none;width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.wrap{width:min(1440px,94%);margin:auto}
+header{background:#fff;border-top:4px solid var(--ink);border-bottom:1px solid var(--line)}
+.head,.row,.brand,.controls,.badge,.label,.checks summary,.aside-head{display:flex;align-items:center;gap:10px}
+.head,.row,.aside-head{justify-content:space-between}
+.head{padding:21px 0;flex-wrap:wrap}
+.brand{gap:15px}
+.brand>svg{width:44px;height:44px;stroke-width:1.55;color:var(--accent)}
+.eyebrow{font-size:11.5px;letter-spacing:1.5px;font-weight:700;color:var(--accent);text-transform:uppercase}
+h1,h2{font-family:Georgia,"Times New Roman",serif;letter-spacing:-.4px;line-height:1.18}
+h1{font-size:32px;margin-top:3px}
+h2{font-size:clamp(23px,2.1vw,30px);margin:11px 0}
+h3{font-size:17px}
+.meta{text-align:right;font-size:14px}
+.hint,#engine,.count,footer{font-size:13px;color:var(--muted)}
+.checks{margin:15px 0 17px;border-radius:8px;background:#fff;border:1px solid var(--line);overflow:hidden}
+.checks summary{padding:11px 16px;list-style:none;gap:9px;color:var(--accent);font-size:14px;font-weight:600}
+.checks summary::-webkit-details-marker{display:none}
+.chevron{margin-left:auto;transition:transform .12s}
+.checks[open] .chevron{transform:rotate(180deg)}
+.checks ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:7px 26px;list-style:none;border-top:1px solid var(--line);padding:14px 18px;font-size:14px}
+.checks li{display:flex;gap:9px;overflow-wrap:anywhere}
+.checks li::before{content:"✓";font-weight:700;color:var(--accent)}
+main{display:grid;grid-template-columns:minmax(245px,24%) minmax(0,1fr);gap:20px;align-items:start}
+aside,article{background:white;border:1px solid var(--line);border-radius:10px;min-width:0}
+aside{position:sticky;top:15px;overflow:hidden}
+.aside-head{border-bottom:1px solid var(--line);padding:14px 16px}
+nav{padding:7px;max-height:calc(100vh - 106px);overflow-y:auto;scrollbar-width:thin}
+nav a{display:flex;align-items:baseline;gap:10px;font-size:14px;line-height:1.33;border-radius:6px;padding:9px 10px;border-left:3px solid transparent;overflow-wrap:anywhere}
+nav a span{white-space:nowrap;flex-shrink:0;font-size:12px;color:var(--muted);font-family:Consolas,monospace;font-weight:600}
+nav a[aria-current]{background:var(--tint);border-color:var(--accent);color:var(--accent);font-weight:600}
+nav a[aria-current] span{color:inherit}
+#pick{display:none}
+article{padding:clamp(16px,2.2vw,30px)}
+.badge{font-size:13px;color:var(--accent);font-weight:600}
+#qid{font:600 14px Consolas,monospace;border-radius:5px;padding:5px 8px;background:var(--tint)}
+.controls{gap:7px}
+.controls button:not(#copy){width:37px;padding:5px}
+#note{max-width:90ch;overflow-wrap:anywhere;color:#344e62}
+#undo{font-size:14px;padding:9px 12px;margin-top:12px;border-left:3px solid var(--accent);background:#eff8f6}
+section{margin-top:24px}
+.toolbar{margin-bottom:10px;flex-wrap:wrap}
+.label{gap:12px;flex-wrap:wrap}
+.count{font-variant-numeric:tabular-nums}
+.search{display:flex;position:relative;align-items:center;width:min(100%,260px)}
+.search svg{position:absolute;left:11px;color:var(--muted);width:16px;pointer-events:none}
+input{width:100%;padding-left:34px}
+input::placeholder{color:#526a80}
+.viewport{overflow:auto;max-height:clamp(260px,43vh,560px);border:1px solid var(--line);border-radius:7px;background:white}
+table{width:100%;border-spacing:0;border-collapse:separate;font-size:14px;line-height:1.38;text-align:left}
+th,td{padding:10px 13px;border-bottom:1px solid #e4ebef;vertical-align:top}
+th{font-size:13px;position:sticky;top:0;background:#eaf0f4;color:#24445e;vertical-align:bottom;font-weight:600;white-space:nowrap}
+td{min-width:85px;max-width:440px;overflow-wrap:anywhere}
+td.long{min-width:230px}
+td.fit{white-space:nowrap}
+tr:last-child td{border-bottom:0}
+tbody tr:nth-child(even){background:#f8fafc}
+tbody tr:hover{background:#eef8f7}
+.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.null{font:italic 13px Consolas,monospace;color:var(--muted)}
+.empty{padding:21px;text-align:center;color:var(--muted)}
+#copy{color:var(--accent);border-color:#a3c6c3}
+#copied{font-size:13px;color:var(--accent)}
+pre{background:var(--ink);border-radius:7px;padding:17px 19px;overflow:auto;line-height:1.6;font-size:13.5px;color:#f5f8fc;tab-size:4;max-height:580px}
+pre,code{font-family:Consolas,"Courier New",monospace}
+.kw{color:#88e6da;font-weight:bold}
+.str{color:#fbd8a7}
+.comment{color:#b4c6d6;font-style:italic}
+footer{padding:19px 0 25px;text-align:center}
+[hidden]{display:none!important}
+@media(max-width:900px){
+main{display:block}aside{position:static;background:none;border:0;margin-bottom:12px;overflow:visible}
+#pick{display:block;width:100%;font-size:15px;padding:9px 10px;text-overflow:ellipsis}
+.aside-head,nav{display:none}.checks{margin:12px 0}.meta{text-align:left}.head{padding:16px 0}.brand>svg{width:40px;height:40px}
+}
+@media(max-width:600px){
+.wrap{width:94%}h1{font-size:27px}.head{gap:12px}.brand{gap:10px}.eyebrow{font-size:10px}
+.checks summary{padding:11px 12px}.meta{font-size:13px}article{padding:15px}.badge{gap:7px;font-size:12px}
+.search{width:100%}input,#pick{font-size:16px}#copy{font-size:13px}th,td{padding:9px 10px}pre{padding:13px;font-size:13px}#copied{max-width:32vw}.toolbar .controls{max-width:100%;flex-wrap:wrap}
+}
+@media print{
+:root{background:white}body{font-size:11pt}header{border-top:none}.wrap{width:100%}.checks,.controls,aside,.search,#copy,footer{display:none}
+main{display:block}article{padding:0;border:none}.viewport,pre{max-height:none;overflow:visible}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#fff;padding:0}
+code,pre,code span{color:#152F48!important}th{position:static;white-space:normal}th,td,td.long,td.fit,.num{font-size:8pt;min-width:0;white-space:normal;padding:5px}tr{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<header>
+ <div class="wrap head">
+  <div class="brand">
+   <svg viewBox="0 0 44 44" aria-hidden="true"><path d="M3 15 22 5l19 10zM6 18h32M6 35h32M3 39h38M9 21v11m4-11v11m7-11v11m4-11v11m7-11v11m4-11v11"/><circle cx="22" cy="11.5" r="1.3"/></svg>
+   <div><p class="eyebrow">Базы данных / Вариант 2</p><h1>Судебные дела</h1></div>
+  </div>
+  <div class="meta"><strong>Снимок результатов от <span id="date"></span></strong><p id="engine"></p><p class="hint">Все данные учебные. Страница не выполняет SQL.</p></div>
+ </div>
+</header>
+<div class="wrap">
+ <details class="checks" id="checks">
+  <summary><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="m7.5 12 3 3 6-6"/></svg><span id="checkCount"></span><svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+  <ul id="tests"></ul>
+ </details>
+ <main>
+  <aside>
+   <div class="aside-head"><h3>Запросы</h3><span class="count" id="position"></span></div>
+   <nav id="nav" aria-label="Список запросов"></nav>
+   <select id="pick" aria-label="Выберите запрос"></select>
+  </aside>
+  <article id="query" aria-labelledby="title">
+   <div class="row">
+    <div class="badge"><span id="qid"></span><span id="kind"></span></div>
+    <div class="controls">
+     <button id="prev" title="Предыдущий запрос" aria-label="Предыдущий запрос"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
+     <button id="next" title="Следующий запрос" aria-label="Следующий запрос"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+    </div>
+   </div>
+   <h2 id="title" aria-live="polite"></h2>
+   <p id="note"></p>
+   <p id="undo" hidden>Запрос вернул изменённые строки через RETURNING. После демонстрации все изменения отменены командой ROLLBACK.</p>
+   <section aria-labelledby="result">
+    <div class="row toolbar">
+     <div class="label"><h3 id="result">Результат</h3><span class="count" id="count" aria-live="polite"></span></div>
+     <label class="search">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.8"/><path d="m15 15 6 6"/></svg>
+      <input id="filter" type="search" placeholder="Поиск по всем столбцам" aria-label="Поиск по всем столбцам" autocomplete="off">
+     </label>
+    </div>
+    <div class="viewport" id="view" tabindex="0" role="region" aria-label="Строки результата">
+     <table aria-labelledby="title"><thead id="columns"></thead><tbody id="rows"></tbody></table>
+     <p id="empty" class="empty" hidden></p>
+    </div>
+   </section>
+   <section aria-labelledby="sqlLabel">
+    <div class="row toolbar">
+     <h3 id="sqlLabel">SQL</h3>
+     <div class="controls"><span role="status" id="copied"></span><button id="copy"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4c0-1-.8-2-2-2H5C4 2 3 3 3 4v9c0 1 .8 2 2 2h.5"/></svg>Копировать SQL</button></div>
+    </div>
+    <p class="hint" style="margin-bottom:10px">Для повторного запуска используйте схему court_lab из court.sql. Примеры изменений выполняйте в тестовой транзакции.</p><pre id="source" tabindex="0"><code id="sql"></code></pre>
+   </section>
+  </article>
+ </main>
+ <noscript>Для просмотра результатов откройте файл в браузере с включённым JavaScript.</noscript>
+ <footer>Контрольный запуск выполнен на учебной базе. Поиск работает только в выбранном результате.</footer>
+</div>
+<script type="application/json" id="data">{"date": "12.12.2026", "engine": "PostgreSQL 19.0 (PGlite 0.6.3)", "checks": ["T01. Регистрация лица, привязка к делу и изменение контактов", "T02. Удаление дела, решения, определения, заседания, сторон и представительства", "T03. Переход открытого дела в решённое после регистрации документа", "T04. Запрет повторного номера дела", "T05. Защита от второй стороны для того же лица в одном деле", "T06. Запрет ссылки на отсутствующего участника", "T07. Запрет регистрации раньше даты выдачи", "T08. Запрет регистрации в будущем", "T09. Запрет документа до открытия дела", "T10. Запрет второго итогового акта", "T11. Запрет удаления открытого дела", "T12. Запрет назначения организации судьёй", "T13. Запрет совмещения роли судьи и стороны в одном деле", "T14. Защита от представительства лица, которое не участвует в деле", "T15. Проверка снятого дела и его каскадного удаления", "T16. Защита от дублирования адреса при смене регистра", "T17. Запрет заседания после вынесения решения", "T18. Проверка вида итогового документа и исхода", "T19. Запрет представлять истца и ответчика в одном деле", "T20. Запрет решения без второй стороны", "T21. Защита состава сторон после закрытия дела"], "queries": [{"id": "Q01", "title": "Дела выбранного участника", "note": "У ООО «Вектор» семь дел. Параметр 11 можно заменить на 21 для поиска физического лица, 31 для адвоката или 1 для судьи.", "sql": "SELECT v.docket, a.full_name, r.role_name, v.opened_on, v.status\nFROM v_roles r JOIN actors a USING (actor_id)\nJOIN v_case v USING (case_id)\nWHERE r.actor_id = 11\nORDER BY v.opened_on, v.case_id;", "rows": [{"Дело": "C-101", "Лицо": "ООО «Вектор»", "Роль": "Истец", "Открыто": "15.02.2026", "Статус": "Решено"}, {"Дело": "C-109", "Лицо": "ООО «Вектор»", "Роль": "Ответчик", "Открыто": "06.05.2026", "Статус": "Решено"}, {"Дело": "C-102", "Лицо": "ООО «Вектор»", "Роль": "Истец", "Открыто": "26.05.2026", "Статус": "Решено"}, {"Дело": "C-103", "Лицо": "ООО «Вектор»", "Роль": "Ответчик", "Открыто": "15.07.2026", "Статус": "Решено"}, {"Дело": "C-114", "Лицо": "ООО «Вектор»", "Роль": "Истец", "Открыто": "20.08.2026", "Статус": "Решено"}, {"Дело": "C-111", "Лицо": "ООО «Вектор»", "Роль": "Ответчик", "Открыто": "17.09.2026", "Статус": "Решено"}, {"Дело": "C-117", "Лицо": "ООО «Вектор»", "Роль": "Истец", "Открыто": "03.12.2026", "Статус": "Открыто"}]}, {"id": "Q02", "title": "Открытые дела судьи", "note": "У судьи Орловой два открытых дела. Чтобы увидеть и завершённые дела, достаточно убрать условие по статусу.", "sql": "SELECT v.docket, v.judge_name, k.name AS category, v.opened_on\nFROM v_case v JOIN categories k USING (category_id)\nWHERE v.judge_id = 3 AND v.status = 'OPEN'\nORDER BY v.opened_on, v.case_id;", "rows": [{"Дело": "C-117", "Судья": "Орлова Дарья Ильинична", "Категория": "Поставка", "Открыто": "03.12.2026"}, {"Дело": "C-120", "Судья": "Орлова Дарья Ильинична", "Категория": "Услуги", "Открыто": "04.12.2026"}]}, {"id": "Q03", "title": "Средний срок рассмотрения", "note": "Срок равен разности дат решения и открытия. У судьи Седова нет решений, поэтому среднее отсутствует. Ноль дней означал бы, что дело разрешено в день открытия.", "sql": "SELECT j.judge_id, a.full_name, count(v.case_id) AS n,\n       round(avg(v.days), 2) AS avg_days\nFROM judges j JOIN actors a ON a.actor_id = j.judge_id\nLEFT JOIN v_case v ON v.judge_id = j.judge_id AND v.status = 'DECIDED'\nGROUP BY j.judge_id, a.full_name\nORDER BY j.judge_id;", "rows": [{"Код судьи": 1, "Судья": "Левина Ирина Павловна", "Дел": 6, "Среднее, дней": "27,33"}, {"Код судьи": 2, "Судья": "Крылов Пётр Сергеевич", "Дел": 6, "Среднее, дней": "23,00"}, {"Код судьи": 3, "Судья": "Орлова Дарья Ильинична", "Дел": 5, "Среднее, дней": "23,20"}, {"Код судьи": 4, "Судья": "Седов Юрий Романович", "Дел": 0, "Среднее, дней": null}]}, {"id": "Q04", "title": "Рейтинг судей", "note": "Левина и Крылов вынесли по шесть решений и делят первое место. Каждое дело учитывается один раз независимо от числа документов и сторон.", "sql": "SELECT dense_rank() OVER (ORDER BY count(v.case_id) DESC) AS place,\n       j.judge_id, a.full_name, count(v.case_id) AS n\nFROM judges j JOIN actors a ON a.actor_id = j.judge_id\nLEFT JOIN v_case v ON v.judge_id = j.judge_id AND v.status = 'DECIDED'\nGROUP BY j.judge_id, a.full_name\nORDER BY place, j.judge_id;", "rows": [{"Место": 1, "Код судьи": 1, "Судья": "Левина Ирина Павловна", "Дел": 6}, {"Место": 1, "Код судьи": 2, "Судья": "Крылов Пётр Сергеевич", "Дел": 6}, {"Место": 2, "Код судьи": 3, "Судья": "Орлова Дарья Ильинична", "Дел": 5}, {"Место": 3, "Код судьи": 4, "Судья": "Седов Юрий Романович", "Дел": 0}]}, {"id": "Q05", "title": "Больше четырёх решений за год", "note": "Отбор по дате решения за скользящий год. У Крылова шесть решений, у Левиной пять. Ровно четыре решения Орловой не проходят строгий порог.", "sql": "SELECT judge_id, judge_name, count(*) AS n\nFROM v_case\nWHERE status = 'DECIDED'\n  AND closed_on > CURRENT_DATE - INTERVAL '1 year'\n  AND closed_on \u003c= CURRENT_DATE\nGROUP BY judge_id, judge_name\nHAVING count(*) > 4\nORDER BY n DESC, judge_id;", "rows": [{"Код судьи": 2, "Судья": "Крылов Пётр Сергеевич", "Дел": 6}, {"Код судьи": 1, "Судья": "Левина Ирина Павловна", "Дел": 5}]}, {"id": "Q06", "title": "Большинство побед у организаций", "note": "В спорах о поставке «Вектор» выиграл два дела из трёх. У «Контура» две победы из четырёх. Ровно половины для большинства недостаточно.", "sql": "SELECT a.actor_id, a.full_name, count(*) AS n,\n       count(*) FILTER (WHERE r.won) AS wins,\n       round(100.0 * avg(r.won::int), 2) AS win_pct\nFROM v_results r JOIN actors a USING (actor_id)\nWHERE a.kind = 'ORG' AND r.category_id = 1\nGROUP BY a.actor_id, a.full_name\nHAVING 2 * count(*) FILTER (WHERE r.won) > count(*)\nORDER BY wins DESC, a.actor_id;", "rows": [{"Код лица": 11, "Лицо": "ООО «Вектор»", "Дел": 3, "Побед": 2, "Победы, %": "66,67"}]}, {"id": "Q07", "title": "Категории с максимумом отказов", "note": "Показаны все категории с наибольшим числом полных отказов в иске. По поставке и аренде их поровну, хотя доли отличаются.", "sql": "WITH totals AS (\n    SELECT category_id, count(*) AS n,\n           count(*) FILTER (WHERE outcome = 'DENY') AS denials\n    FROM v_case WHERE status = 'DECIDED'\n    GROUP BY category_id\n)\nSELECT k.name AS category, t.n, t.denials,\n       round(100.0 * t.denials / t.n, 2) AS denial_pct\nFROM totals t JOIN categories k USING (category_id)\nWHERE t.denials > 0 AND t.denials = (SELECT max(denials) FROM totals)\nORDER BY t.category_id;", "rows": [{"Категория": "Поставка", "Дел": 6, "Отказов": 3, "Отказы, %": "50,00"}, {"Категория": "Аренда", "Дел": 5, "Отказов": 3, "Отказы, %": "60,00"}]}, {"id": "Q08", "title": "Физлица без проигрышей", "note": "Анна Миронова выиграла три дела, два в качестве истца и одно в качестве ответчика. Учитываются только споры с решением по существу.", "sql": "WITH winners AS (\n    SELECT actor_id FROM v_results\n    GROUP BY actor_id HAVING bool_and(won)\n)\nSELECT a.full_name, v.docket, r.side, v.judge_name, v.closed_on\nFROM winners w JOIN actors a USING (actor_id)\nJOIN v_results r USING (actor_id)\nJOIN v_case v USING (case_id)\nWHERE a.kind = 'PERSON'\nORDER BY a.actor_id, v.closed_on, v.case_id;", "rows": [{"Лицо": "Миронова Анна Олеговна", "Дело": "C-107", "Сторона": "Истец", "Судья": "Левина Ирина Павловна", "Решение от": "27.11.2025"}, {"Лицо": "Миронова Анна Олеговна", "Дело": "C-108", "Сторона": "Ответчик", "Судья": "Левина Ирина Павловна", "Решение от": "15.02.2026"}, {"Лицо": "Миронова Анна Олеговна", "Дело": "C-109", "Сторона": "Истец", "Судья": "Крылов Пётр Сергеевич", "Решение от": "24.05.2026"}]}, {"id": "Q09", "title": "Динамика поступления дел", "note": "Четыре периода по 90 дней включают день запуска. Изменение равно числу новых дел за период минус число за предыдущий. Для первого периода разность не определена.", "sql": "WITH periods AS (\n    SELECT CURRENT_DATE - 359 + i * 90 AS since\n    FROM generate_series(0, 3) AS s(i)\n), totals AS (\n    SELECT k.category_id, k.name, p.since, count(c.case_id) AS n\n    FROM categories k CROSS JOIN periods p\n    LEFT JOIN cases c ON c.category_id = k.category_id\n        AND c.opened_on BETWEEN p.since AND p.since + 89\n    GROUP BY k.category_id, k.name, p.since\n)\nSELECT name AS category, since, since + 89 AS until_day, n,\n       n - lag(n) OVER (PARTITION BY category_id ORDER BY since) AS delta\nFROM totals\nORDER BY category_id, since;", "rows": [{"Категория": "Поставка", "Начало": "18.12.2025", "Конец": "17.03.2026", "Дел": 1, "Изменение": null}, {"Категория": "Поставка", "Начало": "18.03.2026", "Конец": "15.06.2026", "Дел": 1, "Изменение": 0}, {"Категория": "Поставка", "Начало": "16.06.2026", "Конец": "13.09.2026", "Дел": 1, "Изменение": 0}, {"Категория": "Поставка", "Начало": "14.09.2026", "Конец": "12.12.2026", "Дел": 4, "Изменение": 3}, {"Категория": "Услуги", "Начало": "18.12.2025", "Конец": "17.03.2026", "Дел": 1, "Изменение": null}, {"Категория": "Услуги", "Начало": "18.03.2026", "Конец": "15.06.2026", "Дел": 1, "Изменение": 0}, {"Категория": "Услуги", "Начало": "16.06.2026", "Конец": "13.09.2026", "Дел": 1, "Изменение": 0}, {"Категория": "Услуги", "Начало": "14.09.2026", "Конец": "12.12.2026", "Дел": 4, "Изменение": 3}, {"Категория": "Аренда", "Начало": "18.12.2025", "Конец": "17.03.2026", "Дел": 0, "Изменение": null}, {"Категория": "Аренда", "Начало": "18.03.2026", "Конец": "15.06.2026", "Дел": 2, "Изменение": 2}, {"Категория": "Аренда", "Начало": "16.06.2026", "Конец": "13.09.2026", "Дел": 1, "Изменение": -1}, {"Категория": "Аренда", "Начало": "14.09.2026", "Конец": "12.12.2026", "Дел": 1, "Изменение": 0}]}, {"id": "Q10", "title": "Сравнение судебных округов", "note": "Победители по минимальному среднему сроку в каждой категории. В расчёт входят округа с двумя решениями и более. Для сравнения нужны как минимум два таких округа.", "sql": "WITH means AS (\n    SELECT category_id, district_id, count(*) AS n, avg(days) AS mean_days\n    FROM v_case WHERE status = 'DECIDED'\n    GROUP BY category_id, district_id HAVING count(*) >= 2\n), ranked AS (\n    SELECT m.*, count(*) OVER (PARTITION BY category_id) AS rivals,\n           dense_rank() OVER (\n               PARTITION BY category_id ORDER BY mean_days\n           ) AS place\n    FROM means m\n)\nSELECT k.name AS category, d.name AS district, r.n,\n       round(r.mean_days, 2) AS avg_days, r.rivals AS districts\nFROM ranked r JOIN districts d USING (district_id)\nJOIN categories k USING (category_id)\nWHERE r.place = 1 AND r.rivals >= 2\nORDER BY r.category_id, r.district_id;", "rows": [{"Категория": "Поставка", "Округ": "Северный", "Дел": 2, "Среднее, дней": "20,00", "Округов в сравнении": 3}, {"Категория": "Поставка", "Округ": "Южный", "Дел": 2, "Среднее, дней": "20,00", "Округов в сравнении": 3}, {"Категория": "Услуги", "Округ": "Восточный", "Дел": 2, "Среднее, дней": "15,00", "Округов в сравнении": 3}, {"Категория": "Аренда", "Округ": "Восточный", "Дел": 2, "Среднее, дней": "24,00", "Округов в сравнении": 2}]}, {"id": "Q11", "title": "Регистрация участника", "note": "Новая запись о Беловой и её участие в деле C-120 создаются одной командой. При ошибке второй вставки первая тоже отменяется.", "sql": "WITH added AS (\n    INSERT INTO actors (actor_id, kind, full_name, birth_date, email, phone)\n    VALUES (26, 'PERSON', 'Белова Софья Ильинична', DATE '1996-02-15',\n            'a26@example.org', '+70000000026')\n    RETURNING actor_id\n)\nINSERT INTO parties (case_id, actor_id, side)\nSELECT 120, actor_id, 'CLAIMANT' FROM added\nRETURNING case_id, actor_id, side;", "rows": [{"Код дела": 120, "Код лица": 26, "Сторона": "Истец"}]}, {"id": "Q12", "title": "Обновление контактов", "note": "Запрос меняет контакты участника 26 из Q11. Его нужно выполнять после Q11 в той же транзакции.", "sql": "UPDATE actors\nSET email = 'new26@example.org', phone = '+70000000126'\nWHERE actor_id = 26\nRETURNING actor_id, full_name, email, phone;", "rows": [{"Код лица": 26, "Лицо": "Белова Софья Ильинична", "Эл. почта": "new26@example.org", "Телефон": "+70000000126"}]}, {"id": "Q13", "title": "Удаление завершённого дела", "note": "По делу C-118 удаляются оба документа, заседание, участие сторон и запись о представительстве. Карточки лиц остаются в реестре.", "sql": "DELETE FROM cases c\nWHERE c.case_id = 118 AND EXISTS (\n    SELECT 1 FROM documents d WHERE d.case_id = c.case_id\n      AND d.kind IN ('DECISION','WITHDRAWAL')\n)\nRETURNING c.case_id, c.docket;", "rows": [{"Код дела": 118, "Дело": "C-118"}]}, {"id": "Q14", "title": "Новое решение по делу", "note": "По делу C-117 судья Орлова удовлетворяет требование. Для добавления документа должны совпасть номер дела, назначенный судья и открытый статус.", "sql": "WITH added AS (\n    INSERT INTO documents (case_id, doc_no, kind, issued_on, outcome, body)\n    SELECT case_id, 'D-2', 'DECISION', CURRENT_DATE, 'GRANT',\n           'Удовлетворить требование о взыскании долга'\n    FROM v_case\n    WHERE case_id = 117 AND judge_id = 3 AND status = 'OPEN'\n    RETURNING case_id, doc_no, issued_on, outcome, body\n)\nSELECT a.*, c.judge_id, j.full_name AS judge_name\nFROM added a JOIN cases c USING (case_id)\nJOIN actors j ON j.actor_id = c.judge_id;", "rows": [{"Код дела": 117, "Документ": "D-2", "Дата": "12.12.2026", "Решение": "Иск удовлетворён", "Содержание": "Удовлетворить требование о взыскании долга", "Код судьи": 3, "Судья": "Орлова Дарья Ильинична"}]}]}</script>
+<script>
+'use strict';
+const byId=id=>document.getElementById(id);
+const {date,engine,queries,checks}=JSON.parse(byId('data').textContent);
+function element(tag,value,cls){
+ const node=document.createElement(tag);
+ if(value!==undefined) node.textContent=value;
+ if(cls) node.className=cls;
+ return node;
+}
+const fold=value=>String(value??'NULL').toLocaleLowerCase('ru').replace(/ё/g,'е');
+const display=v=>v==null?'NULL':typeof v==='boolean'?(v?'Да':'Нет'):String(v);
+const toNumber=v=>typeof v==='number'||/^[+-]?\d+(?:[.,]\d+)?%?$/.test(String(v));
+const links=[];
+let index=0,columns=[],numeric=[],timer;
+byId('date').textContent=date;
+byId('engine').textContent=engine;
+byId('checks').hidden=!checks.length;
+byId('checkCount').textContent='Пройдено проверок — '+checks.length+' из '+checks.length;
+checks.forEach(check=>byId('tests').append(element('li',check)));
+queries.forEach((q,i)=>{
+ const link=element('a');
+ link.href='#'+q.id;
+ link.append(element('span',q.id),element('div',q.title));
+ byId('nav').append(link);
+ links.push(link);
+ const option=element('option',q.id+'  '+q.title);
+ option.value=String(i);
+ byId('pick').append(option);
+});
+function drawTable(){
+ const rows=queries[index].rows;
+ const words=fold(byId('filter').value).trim().split(/\s+/);
+ const visible=rows.filter(row=>{
+  const line=fold(columns.map(col=>display(row[col])).join(' '));
+  return words.every(w=>line.includes(w));
+ });
+ const fragment=document.createDocumentFragment();
+ visible.forEach(row=>{
+  const tr=element('tr');
+  columns.forEach((col,i)=>{
+   const v=row[col],s=display(v);
+   const td=element('td',s,numeric[i]?'num':s.length>36?'long':s.length<=14?'fit':'');
+   if(v==null) td.classList.add('null');
+   tr.append(td);
+  });
+  fragment.append(tr);
+ });
+ byId('rows').replaceChildren(fragment);
+ byId('count').textContent='Строк — '+visible.length+' из '+rows.length;
+ byId('empty').hidden=visible.length!==0;
+ byId('empty').textContent=rows.length?'Совпадений нет. Измените или очистите строку поиска.':'Запрос не вернул строк.';
+ byId('view').scrollTop=0;
+}
+function highlight(sql){
+ const code=byId('sql');
+ code.replaceChildren();
+ const token=/--[^\n]*|\/\*[\s\S]*?\*\/|'(?:''|[^'])*'|"(?:""|[^"])*"|\b(?:select|with|recursive|as|from|where|having|group|order|by|asc|desc|join|on|inner|left|right|full|outer|using|cross|lateral|union|all|distinct|case|when|then|else|end|null|nulls|last|first|coalesce|nullif|filter|interval|date|current_date|and|or|not|is|in|exists|like|between|count|avg|sum|min|max|round|cast|over|partition|rank|dense_rank|lag|lead|row_number|limit|offset|fetch|only|insert|into|values|update|set|delete|returning|begin|commit|rollback)\b/gi;
+ let start=0;
+ for(const m of sql.matchAll(token)){
+  const s=m[0];
+  code.append(sql.slice(start,m.index),element('span',s,/^(--|\/\*)/.test(s)?'comment':/^['"]/.test(s)?'str':'kw'));
+  start=m.index+s.length;
+ }
+ code.append(sql.slice(start));
+ byId('source').scrollTop=byId('source').scrollLeft=0;
+}
+function show(){
+ index=Math.max(0,queries.findIndex(q=>'#'+q.id===location.hash));
+ const q=queries[index];
+ byId('pick').value=String(index);
+ byId('position').textContent=(index+1)+' из '+queries.length;
+ byId('qid').textContent=q.id;
+ byId('kind').textContent=index<10?'Выборка данных':'Изменение данных';
+ byId('title').textContent=q.title;
+ byId('note').textContent=q.note;
+ byId('undo').hidden=index<10;
+ byId('prev').disabled=index===0;
+ byId('next').disabled=index===queries.length-1;
+ byId('copied').textContent='';
+ byId('filter').value='';
+ links.forEach((a,i)=>i===index?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+ const nav=byId('nav'),current=links[index];
+ const a=current.getBoundingClientRect(),b=nav.getBoundingClientRect();
+ if(a.bottom>b.bottom) nav.scrollTop+=a.bottom-b.bottom+7;
+ else if(a.top<b.top) nav.scrollTop+=a.top-b.top-7;
+ columns=[...new Set(q.rows.flatMap(row=>Object.keys(row)))];
+ numeric=columns.map(c=>{
+  const vals=q.rows.map(r=>r[c]).filter(v=>v!=null);
+  return vals.length>0&&vals.every(toNumber);
+ });
+ const tr=element('tr');
+ columns.forEach((col,i)=>{
+  const th=element('th',col,numeric[i]?'num':'');
+  th.scope='col';
+  tr.append(th);
+ });
+ byId('columns').replaceChildren(tr);
+ byId('view').scrollLeft=0;
+ drawTable();
+ highlight(q.sql);
+}
+function choose(i){if(queries[i]) location.hash=queries[i].id}
+byId('pick').onchange=e=>choose(Number(e.target.value));
+byId('prev').onclick=()=>choose(index-1);
+byId('next').onclick=()=>choose(index+1);
+byId('filter').oninput=drawTable;
+byId('copy').onclick=async()=>{
+ const q=queries[index];
+ let ok=false;
+ try{await navigator.clipboard.writeText(q.sql);ok=true}
+ catch(e){
+  if(q!==queries[index]) return;
+  const sel=window.getSelection(),range=document.createRange();
+  range.selectNodeContents(byId('sql'));
+  sel.removeAllRanges();
+  sel.addRange(range);
+  try{ok=document.execCommand('copy')}catch(e){}
+  if(ok) sel.removeAllRanges();
+ }
+ if(q!==queries[index]) return;
+ byId('copied').textContent=ok?'Скопировано':'SQL выделен. Нажмите Ctrl+C';
+ clearTimeout(timer);
+ timer=setTimeout(()=>byId('copied').textContent='',ok?2200:6500);
+};
+window.addEventListener('hashchange',show);
+show();
+</script>
+</body>
+</html>
